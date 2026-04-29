@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HeatScore — Adapt GTM Agent</title>
+<style>
+:root {
+  --amber: #EF9F27;
+  --green: #3B6D11;
+  --hot: #E24B4A;
+  --warm: #EF9F27;
+  --cold: #888780;
+  --bg: #F4F4F2;
+  --card: #FFFFFF;
+  --border: #DDDDD8;
+  --text: #1A1A1A;
+  --muted: #666660;
+  --label: #444440;
+  --hs-bg: #F5F8FA;
+  --hs-text: #33475B;
+  --hs-label: #516F90;
+  --hs-orange: #FF7A59;
+  --hs-border: #DFE3EB;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+a { color: inherit; }
+
+/* ── HEADER ── */
+header {
+  background: #1A1A1A;
+  color: #fff;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 3px solid var(--amber);
+}
+.logo { display: flex; align-items: baseline; gap: 8px; }
+.logo-mark {
+  font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--amber);
+}
+.logo-name { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+.logo-by { font-size: 12px; color: #888; font-weight: 500; }
+.header-tagline { font-size: 12px; color: #aaa; margin-left: auto; }
+
+/* ── LAYOUT ── */
+.container { max-width: 1160px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 20px; }
+.section-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.section-header {
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-num { font-size: 11px; font-weight: 700; color: var(--amber); letter-spacing: 0.08em; text-transform: uppercase; }
+.section-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.section-body { padding: 20px; }
+
+/* ── SECTION 1: TEAM ── */
+.team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.team-member-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.team-member-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 3px;
+}
+.team-member-name { font-weight: 600; font-size: 13px; flex: 1; }
+.team-member-role { font-size: 12px; color: var(--muted); }
+.btn-remove {
+  background: none; border: none; cursor: pointer; color: #bbb; font-size: 16px; line-height: 1;
+  padding: 0 2px;
+}
+.btn-remove:hover { color: var(--hot); }
+.add-member-form { display: flex; gap: 8px; align-items: center; }
+.add-member-form input { flex: 1; }
+.network-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.network-pill {
+  padding: 5px 12px; border: 1.5px solid var(--border); border-radius: 20px;
+  cursor: pointer; font-size: 12px; font-weight: 500; background: #fff;
+  color: var(--muted); transition: all 0.15s;
+  user-select: none;
+}
+.network-pill.active {
+  background: #1A1A1A; color: #fff; border-color: #1A1A1A;
+}
+.label-sm { font-size: 11px; font-weight: 600; color: var(--label); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; display: block; }
+
+/* ── FORM ELEMENTS ── */
+input[type=text], select, textarea {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 3px;
+  font-size: 13px; font-family: inherit; background: #fff; color: var(--text);
+  outline: none;
+}
+input[type=text]:focus, select:focus, textarea:focus { border-color: var(--amber); }
+textarea { resize: vertical; min-height: 64px; }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23888'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: 11px; font-weight: 600; color: var(--label); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.input-btn { padding: 7px 14px; border: 1.5px solid #1A1A1A; background: #fff; border-radius: 3px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.input-btn:hover { background: #1A1A1A; color: #fff; }
+.btn-primary {
+  background: var(--amber); color: #fff; border: none; border-radius: 3px;
+  padding: 10px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
+  width: 100%; letter-spacing: 0.01em;
+}
+.btn-primary:hover:not(:disabled) { background: #d98e20; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── SECTION 2: CONFIG + SCORE ── */
+.config-score-grid { display: grid; grid-template-columns: 1fr 340px; gap: 0; }
+.config-panel { padding: 20px; border-right: 1px solid var(--border); }
+.score-panel { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+/* SIGNAL TOGGLES */
+.signal-group { margin-bottom: 18px; }
+.signal-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 2px; display: inline-block; margin-bottom: 10px;
+}
+.signal-group-label.warmth { background: #FEF3DC; color: #A06010; }
+.signal-group-label.intent { background: #E8F5E0; color: var(--green); }
+.signal-row {
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid #f0f0ec;
+}
+.signal-row:last-child { border-bottom: none; }
+.signal-main { flex: 1; }
+.signal-label-row { display: flex; align-items: center; justify-content: space-between; }
+.signal-label { font-size: 13px; font-weight: 500; cursor: pointer; }
+.signal-pts {
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 2px;
+  flex-shrink: 0;
+}
+.signal-pts.warmth { background: #FEF3DC; color: #A06010; }
+.signal-pts.intent { background: #E8F5E0; color: var(--green); }
+.signal-pts.bonus { background: #EDE8F8; color: #5C3D9C; }
+.signal-sub { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; padding-left: 0; }
+.signal-sub-row { display: flex; gap: 8px; align-items: center; }
+.signal-sub-row label { font-size: 11px; color: var(--muted); white-space: nowrap; min-width: 80px; }
+
+/* TOGGLE SWITCH */
+.toggle {
+  position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; margin-top: 1px;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+  background: #d0d0cc; border-radius: 20px; transition: 0.2s;
+}
+.toggle-slider:before {
+  position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%; transition: 0.2s;
+}
+.toggle input:checked + .toggle-slider { background: var(--amber); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(16px); }
+
+/* ── GAUGE ── */
+.gauge-wrap { text-align: center; width: 100%; }
+.gauge-score-text { font-size: 38px; font-weight: 800; line-height: 1; }
+.gauge-denom { font-size: 13px; color: var(--muted); font-weight: 500; }
+.tier-pill {
+  display: inline-block; padding: 4px 16px; border-radius: 20px; font-size: 12px;
+  font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.tier-pill.Hot { background: var(--hot); color: #fff; }
+.tier-pill.Warm { background: var(--amber); color: #fff; }
+.tier-pill.Cold { background: var(--cold); color: #fff; }
+
+/* BREAKDOWN TABLE */
+.breakdown-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.breakdown-table th {
+  text-align: left; padding: 5px 6px; color: var(--muted); font-weight: 600;
+  border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.breakdown-table td { padding: 5px 6px; border-bottom: 1px solid #f5f5f3; }
+.breakdown-table tr:last-child td { border-bottom: none; }
+.check-fired { color: var(--amber); font-weight: 700; }
+.check-empty { color: #ccc; }
+.pts-fired { font-weight: 700; color: var(--text); }
+.pts-empty { color: #ccc; }
+.row-bonus td { font-style: italic; }
+
+/* ── SECTION 3: AGENT OUTPUT ── */
+.output-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.output-card {
+  border: 1px solid var(--border); border-radius: 3px; overflow: hidden;
+}
+.output-card-header {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background: #FAFAF8;
+}
+.output-card-header h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label); }
+.output-card-body { padding: 14px; font-size: 13px; line-height: 1.6; }
+.output-card-full { grid-column: 1 / -1; }
+.reasoning-card { border-left: 3px solid var(--amber); }
+.intro-card { border-left: 3px solid var(--hot); }
+.brief-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.brief-list li { padding-left: 16px; position: relative; }
+.brief-list li::before { content: "•"; position: absolute; left: 4px; color: var(--amber); font-weight: 700; }
+.case-match-box {
+  margin-top: 12px; padding: 10px 12px; background: #FEF8EC;
+  border-left: 3px solid var(--amber); border-radius: 2px; font-size: 12px; color: var(--label);
+}
+.case-match-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); margin-bottom: 4px; }
+.email-subject {
+  font-size: 13px; font-weight: 700; padding: 8px 12px; background: #F8F8F6;
+  border: 1px solid var(--border); border-radius: 2px; margin-bottom: 10px;
+}
+.email-subject-label { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.email-body p { margin-bottom: 8px; }
+.email-body p:last-child { margin-bottom: 0; }
+.section-divider { grid-column: 1 / -1; height: 1px; background: var(--border); }
+
+/* ── LOADING ── */
+.loading-bar {
+  display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+  background: #FAFAF8; border: 1px solid var(--border); border-radius: 3px;
+  font-size: 13px; font-weight: 600; color: var(--label);
+}
+.spinner {
+  width: 16px; height: 16px; border: 2px solid #ddd; border-top-color: var(--amber);
+  border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-box {
+  padding: 12px 16px; background: #FFF0F0; border: 1px solid #F5C0C0; border-radius: 3px;
+  color: #C0392B; font-size: 13px;
+}
+.hidden { display: none !important; }
+
+/* ── SECTION 4: HUBSPOT CRM ── */
+.hs-wrapper {
+  background: var(--hs-bg); border: 1px solid var(--hs-border); border-radius: 4px; overflow: hidden;
+}
+.hs-label-bar {
+  background: #fff; border-bottom: 1px solid var(--hs-border);
+  padding: 8px 16px; font-size: 11px; font-weight: 700; color: var(--hs-label);
+  text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px;
+}
+.hs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hs-orange); }
+.hs-record-header {
+  background: #fff; border-bottom: 1px solid var(--hs-border);
+  padding: 16px 20px; display: flex; align-items: center; gap: 14px;
+}
+.hs-avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--hs-orange);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; font-weight: 800; flex-shrink: 0;
+}
+.hs-record-name { font-size: 17px; font-weight: 700; color: var(--hs-text); }
+.hs-record-sub { font-size: 12px; color: var(--hs-label); margin-top: 2px; }
+.hs-header-actions { margin-left: auto; display: flex; gap: 8px; }
+.hs-btn-primary {
+  background: var(--hs-orange); color: #fff; border: none; border-radius: 3px;
+  padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hs-btn-secondary {
+  background: #fff; color: var(--hs-text); border: 1.5px solid var(--hs-border);
+  border-radius: 3px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hs-body { display: grid; grid-template-columns: 240px 1fr; }
+.hs-sidebar {
+  border-right: 1px solid var(--hs-border); padding: 16px;
+  display: flex; flex-direction: column; gap: 4px; background: #fff;
+}
+.hs-prop-section-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--hs-label); margin-top: 14px; margin-bottom: 6px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--hs-border);
+}
+.hs-prop-section-label:first-child { margin-top: 0; }
+.hs-prop { margin-bottom: 8px; }
+.hs-prop-label { font-size: 10px; color: var(--hs-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.hs-prop-value { font-size: 12px; color: var(--hs-text); font-weight: 500; }
+.hs-score-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 800;
+}
+.hs-score-badge.Hot { background: #FDECEA; color: var(--hot); }
+.hs-score-badge.Warm { background: #FEF3DC; color: #A06010; }
+.hs-score-badge.Cold { background: #F0F0EE; color: var(--cold); }
+.hs-tier-pill {
+  display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+}
+.hs-tier-pill.Hot { background: var(--hot); color: #fff; }
+.hs-tier-pill.Warm { background: var(--amber); color: #fff; }
+.hs-tier-pill.Cold { background: var(--cold); color: #fff; }
+.hs-signal-list { display: flex; flex-direction: column; gap: 3px; }
+.hs-signal-item { font-size: 11px; color: var(--hs-text); display: flex; align-items: flex-start; gap: 5px; }
+.hs-check { color: var(--hs-orange); font-weight: 700; flex-shrink: 0; }
+.hs-main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.hs-content-box { background: #fff; border: 1px solid var(--hs-border); border-radius: 3px; overflow: hidden; }
+.hs-content-label {
+  padding: 8px 12px; border-bottom: 1px solid var(--hs-border); background: var(--hs-bg);
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--hs-label);
+}
+.hs-content-body { padding: 12px; font-size: 12px; color: var(--hs-text); line-height: 1.55; }
+.hs-brief-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.hs-brief-list li { padding-left: 14px; position: relative; }
+.hs-brief-list li::before { content: "•"; position: absolute; left: 3px; color: var(--hs-orange); }
+.hs-intro-box { background: #FFF8F6; border: 1px solid #FCCDB9; border-radius: 3px; overflow: hidden; }
+.hs-intro-label {
+  padding: 8px 12px; border-bottom: 1px solid #FCCDB9; background: #FFF0EA;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #C0392B;
+  display: flex; align-items: center; gap: 6px;
+}
+.hs-intro-flag { width: 6px; height: 6px; border-radius: 50%; background: var(--hot); }
+.hs-email-subject { font-weight: 700; font-size: 12px; margin-bottom: 6px; color: var(--hs-text); }
+.hs-email-body { font-size: 12px; color: var(--hs-text); }
+.hs-email-body p { margin-bottom: 6px; }
+
+/* ── SECTION 5: SALES ASSET ── */
+.asset-doc { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-size: 13px; }
+.asset-header { background: #1A1A1A; color: #fff; padding: 36px 40px; }
+.asset-for-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: var(--amber);
+  margin-bottom: 14px;
+}
+.asset-headline { font-size: 26px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+.asset-subline { font-size: 15px; color: #aaa; font-weight: 400; }
+.asset-body { background: #fff; padding: 32px 40px; display: flex; flex-direction: column; gap: 28px; }
+.asset-section-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--muted); margin-bottom: 8px;
+}
+.asset-text { font-size: 14px; line-height: 1.65; color: var(--text); }
+.asset-outcome-box {
+  background: #FEF8EC; border-left: 3px solid var(--amber); padding: 14px 16px;
+  border-radius: 2px; font-size: 14px; line-height: 1.6;
+}
+.asset-roi-box {
+  background: #1A1A1A; color: #fff; padding: 16px 18px; border-radius: 3px;
+  font-size: 14px; line-height: 1.6;
+}
+.asset-footer {
+  background: #F8F8F6; border-top: 1px solid var(--border); padding: 20px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.asset-cta-btn {
+  background: var(--amber); color: #fff; border: none; border-radius: 3px;
+  padding: 10px 24px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.asset-prepared { font-size: 12px; color: var(--muted); }
+
+/* ── BONUS BADGE ── */
+.bonus-row {
+  display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px;
+  background: #F0EBF8; border-radius: 3px; font-size: 12px;
+}
+.bonus-badge { background: #7C3AED; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+@media (max-width: 800px) {
+  .config-score-grid { grid-template-columns: 1fr; }
+  .score-panel { border-top: 1px solid var(--border); border-right: none; }
+  .output-grid { grid-template-columns: 1fr; }
+  .hs-body { grid-template-columns: 1fr; }
+  .hs-sidebar { border-right: none; border-bottom: 1px solid var(--hs-border); }
+  .team-grid { grid-template-columns: 1fr; }
+  .asset-header, .asset-body, .asset-footer { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-mark">HS</span>
+    <span class="logo-name">HeatScore</span>
+    <span class="logo-by">by Adapt</span>
+  </div>
+  <span class="header-tagline">AI-powered prospect intelligence for independent P&C agency outreach</span>
+</header>
+
+<div class="container">
+
+<!-- ══ SECTION 1: TEAM SETUP ══ -->
+<div class="section-card">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Team Setup</span>
+  </div>
+  <div class="section-body">
+    <div class="team-grid">
+      <div>
+        <span class="label-sm">Team Members</span>
+        <div class="team-member-list" id="team-list"></div>
+        <div class="add-member-form">
+          <input type="text" id="new-name" placeholder="Name" style="flex:1.2">
+          <input type="text" id="new-role" placeholder="Role">
+          <button class="input-btn" onclick="addMember()">+ Add</button>
+        </div>
+      </div>
+      <div>
+        <span class="label-sm">Network Memberships</span>
+        <div class="network-pills" id="network-pills"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: CONFIG + SCORE ══ -->
+<div class="section-card">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Account Configuration + Live Score</span>
+  </div>
+  <div class="config-score-grid">
+
+    <!-- LEFT: Config Panel -->
+    <div class="config-panel">
+      <div class="form-row">
+        <label>Agency Name *</label>
+        <input type="text" id="agency-name" placeholder="e.g. Riverside Insurance Group" oninput="onConfigChange()">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-row">
+          <label>State</label>
+          <input type="text" id="agency-state" placeholder="e.g. TX" oninput="onConfigChange()">
+        </div>
+        <div class="form-row">
+          <label>Agency Size</label>
+          <select id="agency-size" onchange="onConfigChange()">
+            <option value="Small (5-15 staff)">Small (5–15 staff)</option>
+            <option value="Mid (10-30 staff)">Mid (10–30 staff)</option>
+            <option value="Large (30+ staff)">Large (30+ staff)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- WARMTH SIGNALS -->
+      <div class="signal-group">
+        <span class="signal-group-label warmth">Warmth Signals</span>
+
+        <!-- Signal 1: Team LinkedIn -->
+        <div class="signal-row" id="sig-teamLI-row">
+          <label class="toggle">
+            <input type="checkbox" id="sig-teamLI" onchange="onSignalChange()">
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="signal-main">
+            <div class="signal-label-row">
+              <span class="signal-label">Adapt team member — 1st-degree LinkedIn connection</span>
+              <span class="signal-pts warmth">+30 pts</span>
+            </div>
+            <div class="signal-sub hidden" id="sig-teamLI-sub">
+              <div class="signal-sub-row">
+                <label>Team member</label>
+                <select id="teamLI-member" style="flex:1" onchange="onConfigChange()"></select>
+              </div>
+              <div class="signal-sub-row">
+                <label>Connected to</label>
+                <input type="text" id="teamLI-contact" placeholder="Contact name at agency" oninput="onConfigChange()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signal 2: Evangelist LinkedIn -->
+        <div class="signal-row" id="sig-evangLI-row">
+          <label class="toggle">
+            <input type="checkbox" id="sig-evangLI" onchange="onSignalChange()">
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="signal-main">
+            <div class="signal-label-row">
+              <span class="signal-label">Evangelist customer — 1st-degree connection</span>
+              <span class="signal-pts warmth">+20 pts</span>
+            </div>
+            <div class="signal-sub hidden" id="sig-evangLI-sub">
+              <div class="signal-sub-row">
+                <label>Customer name</label>
+                <input type="text" id="evang-customer" placeholder="e.g. JMG Insurance" oninput="onConfigChange()">
+              </div>
+              <div class="signal-sub-row">
+                <label>Connected to</label>
+                <input type="text" id="evang-contact" placeholder="Contact at this agency" oninput="onConfigChange()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signal 3: Shared Network -->
+        <div class="signal-row" id="sig-network-row">
+          <label class="toggle">
+            <input type="checkbox" id="sig-network" onchange="onSignalChange()">
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="signal-main">
+            <div class="signal-label-row">
+              <span class="signal-label">Shared network membership with existing customer</span>
+              <span class="signal-pts warmth">+25 pts</span>
+            </div>
+            <div class="signal-sub hidden" id="sig-network-sub">
+              <div class="signal-sub-row">
+                <label>Network</label>
+                <select id="network-select" style="flex:1" onchange="onConfigChange()">
+                  <option value="">— select network —</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTENT SIGNALS -->
+      <div class="signal-group">
+        <span class="signal-group-label intent">Intent Signals</span>
+
+        <!-- Signal 4: Web Visit -->
+        <div class="signal-row">
+          <label class="toggle">
+            <input type="checkbox" id="sig-webVisit" onchange="onSignalChange()">
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="signal-main">
+            <div class="signal-label-row">
+              <span class="signal-label">Website visit detected via de-anonymization (last 60 days)</span>
+              <span class="signal-pts intent">+30 pts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signal 5: Job Posting -->
+        <div class="signal-row">
+          <label class="toggle">
+            <input type="checkbox" id="sig-jobPost" onchange="onSignalChange()">
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="signal-main">
+            <div class="signal-label-row">
+              <span class="signal-label">Job posting: carrier portal / servicing language</span>
+              <span class="signal-pts intent">+20 pts</span>
+            </div>
+            <div class="signal-sub hidden" id="sig-jobPost-sub">
+              <div class="signal-sub-row" style="flex-direction:column;align-items:flex-start;">
+                <label style="margin-bottom:4px;">Paste job posting excerpt</label>
+                <textarea id="jobpost-text" placeholder="Paste relevant excerpt from job posting..." oninput="onConfigChange()"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bonus -->
+        <div class="bonus-row" id="bonus-row" style="display:none">
+          <span class="bonus-badge">Bonus</span>
+          <span>Both intent signals active — <strong>+10 pts</strong> dual-signal bonus applied</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Score Panel -->
+    <div class="score-panel">
+      <!-- SVG GAUGE -->
+      <div class="gauge-wrap">
+        <svg id="gauge-svg" viewBox="0 0 280 200" style="width:100%;max-width:260px;" overflow="visible">
+          <!-- Track -->
+          <path id="gauge-track" fill="none" stroke="#E8E8E4" stroke-width="18" stroke-linecap="round"/>
+          <!-- Fill -->
+          <path id="gauge-fill" fill="none" stroke="#888780" stroke-width="18" stroke-linecap="round"/>
+          <!-- Score text -->
+          <text id="gauge-score" x="140" y="115" text-anchor="middle" dominant-baseline="middle"
+            font-size="42" font-weight="800" fill="#1A1A1A" font-family="-apple-system,BlinkMacSystemFont,sans-serif">0</text>
+          <text x="140" y="143" text-anchor="middle"
+            font-size="12" fill="#888" font-family="-apple-system,BlinkMacSystemFont,sans-serif">/ 100</text>
+        </svg>
+      </div>
+
+      <!-- Tier Pill -->
+      <div>
+        <span class="tier-pill Cold" id="tier-pill">Cold</span>
+      </div>
+
+      <!-- Signal Breakdown Table -->
+      <table class="breakdown-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>Signal</th>
+            <th style="text-align:center">Active</th>
+            <th style="text-align:right">Pts</th>
+          </tr>
+        </thead>
+        <tbody id="breakdown-tbody"></tbody>
+      </table>
+
+      <!-- Run Button -->
+      <button class="btn-primary" id="run-btn" onclick="runHeatScore()" disabled>
+        Run HeatScore Agent
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: AGENT OUTPUT ══ -->
+<div class="section-card hidden" id="agent-section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Agent Output</span>
+  </div>
+  <div class="section-body">
+    <div id="agent-loading" class="hidden">
+      <div class="loading-bar"><div class="spinner"></div><span id="loading-text">Analyzing signals...</span></div>
+    </div>
+    <div id="agent-error" class="error-box hidden"></div>
+    <div id="agent-output-grid" class="output-grid hidden"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: HUBSPOT CRM CARD ══ -->
+<div class="section-card hidden" id="hubspot-section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">HubSpot CRM Card — Simulated Record</span>
+  </div>
+  <div class="section-body" style="padding:0">
+    <div class="hs-wrapper" id="hs-wrapper"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: SALES ASSET ══ -->
+<div class="section-card hidden" id="asset-section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Personalized Sales Asset — Hot Tier Only</span>
+  </div>
+  <div class="section-body">
+    <div id="asset-loading" class="hidden">
+      <div class="loading-bar"><div class="spinner"></div><span>Generating sales asset...</span></div>
+    </div>
+    <div id="asset-output"></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+
+const NETWORKS = ['Marshberry FirstChoice', 'SIAA', 'Keystone', 'INA', 'WSIA', 'Big I'];
+
+let team = [{ name: 'Jake Stone', role: 'Head of Sales' }];
+let selectedNetworks = new Set();
+let currentScore = 0;
+let currentTier = 'Cold';
+let lastResult = null;
+let gaugeAnimFrame = null;
+let displayedScore = 0;
+
+// ═══════════════════════════════════════════════════════════════
+// GAUGE
+// ═══════════════════════════════════════════════════════════════
+
+const GCX = 140, GCY = 115, GR = 90;
+
+function deg2rad(d) { return d * Math.PI / 180; }
+
+function gaugePoint(angleDeg) {
+  const r = deg2rad(angleDeg);
+  return [GCX + GR * Math.cos(r), GCY - GR * Math.sin(r)];
+}
+
+function buildArcPath(score) {
+  // Track: always full 270° from lower-left (225°) to lower-right (-45°)
+  // going CW visually (sweep-flag=1, ascending clockwise on screen)
+  const [sx, sy] = gaugePoint(225);
+  const [ex, ey] = gaugePoint(-45);
+
+  // Score-based fill
+  const sweep = (Math.max(score, 0) / 100) * 270;
+  if (sweep < 0.5) return { track: `M ${f(sx)} ${f(sy)} A ${GR} ${GR} 0 1 1 ${f(ex)} ${f(ey)}`, fill: '' };
+
+  const endDeg = 225 - sweep;
+  const [fx, fy] = gaugePoint(endDeg);
+  const largeArc = sweep > 180 ? 1 : 0;
+  return {
+    track: `M ${f(sx)} ${f(sy)} A ${GR} ${GR} 0 1 1 ${f(ex)} ${f(ey)}`,
+    fill:  `M ${f(sx)} ${f(sy)} A ${GR} ${GR} 0 ${largeArc} 1 ${f(fx)} ${f(fy)}`
+  };
+}
+
+function f(n) { return n.toFixed(1); }
+
+function tierColor(tier) {
+  return tier === 'Hot' ? 'var(--hot)' : tier === 'Warm' ? 'var(--amber)' : 'var(--cold)';
+}
+
+function animateGaugeTo(target) {
+  if (gaugeAnimFrame) cancelAnimationFrame(gaugeAnimFrame);
+  const start = displayedScore;
+  const startTime = performance.now();
+  const dur = 450;
+
+  function step(now) {
+    const t = Math.min((now - startTime) / dur, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const val = start + (target - start) * ease;
+    displayedScore = val;
+    renderGaugeAt(val, currentTier);
+    if (t < 1) gaugeAnimFrame = requestAnimationFrame(step);
+    else { displayedScore = target; renderGaugeAt(target, currentTier); }
+  }
+  gaugeAnimFrame = requestAnimationFrame(step);
+}
+
+function renderGaugeAt(score, tier) {
+  const { track, fill } = buildArcPath(score);
+  document.getElementById('gauge-track').setAttribute('d', track);
+  const fillEl = document.getElementById('gauge-fill');
+  fillEl.setAttribute('d', fill || '');
+  fillEl.style.stroke = tierColor(tier);
+  document.getElementById('gauge-score').textContent = Math.round(score);
+  document.getElementById('gauge-score').style.fill = tierColor(tier);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════════════════════
+
+function calcScore() {
+  let s = 0;
+  if (document.getElementById('sig-teamLI').checked) s += 30;
+  if (document.getElementById('sig-evangLI').checked) s += 20;
+  if (document.getElementById('sig-network').checked) s += 25;
+  const webVisit = document.getElementById('sig-webVisit').checked;
+  const jobPost = document.getElementById('sig-jobPost').checked;
+  if (webVisit) s += 30;
+  if (jobPost) s += 20;
+  if (webVisit && jobPost) s += 10;
+  return Math.min(s, 100);
+}
+
+function calcTier(score) {
+  return score >= 61 ? 'Hot' : score >= 26 ? 'Warm' : 'Cold';
+}
+
+function updateScore() {
+  currentScore = calcScore();
+  currentTier = calcTier(currentScore);
+
+  // Tier pill
+  const pill = document.getElementById('tier-pill');
+  pill.textContent = currentTier;
+  pill.className = `tier-pill ${currentTier}`;
+
+  // Bonus row
+  const webVisit = document.getElementById('sig-webVisit').checked;
+  const jobPost = document.getElementById('sig-jobPost').checked;
+  const bonusRow = document.getElementById('bonus-row');
+  bonusRow.style.display = (webVisit && jobPost) ? 'flex' : 'none';
+
+  // Gauge animation
+  animateGaugeTo(currentScore);
+
+  // Breakdown table
+  renderBreakdown();
+
+  // Run button
+  const name = document.getElementById('agency-name').value.trim();
+  document.getElementById('run-btn').disabled = !name;
+}
+
+function getSignalRows() {
+  const webVisit = document.getElementById('sig-webVisit').checked;
+  const jobPost = document.getElementById('sig-jobPost').checked;
+  return [
+    { label: 'Team LinkedIn connection', fired: document.getElementById('sig-teamLI').checked, pts: 30, type: 'warmth' },
+    { label: 'Evangelist customer connection', fired: document.getElementById('sig-evangLI').checked, pts: 20, type: 'warmth' },
+    { label: 'Shared network membership', fired: document.getElementById('sig-network').checked, pts: 25, type: 'warmth' },
+    { label: 'Website visit (60 days)', fired: webVisit, pts: 30, type: 'intent' },
+    { label: 'Job posting — portal language', fired: jobPost, pts: 20, type: 'intent' },
+    { label: 'Dual intent bonus', fired: webVisit && jobPost, pts: 10, type: 'bonus', isBonus: true },
+  ];
+}
+
+function renderBreakdown() {
+  const rows = getSignalRows();
+  const tbody = document.getElementById('breakdown-tbody');
+  tbody.innerHTML = rows.map(r => `
+    <tr class="${r.isBonus ? 'row-bonus' : ''}">
+      <td style="color:${r.fired ? 'var(--text)' : 'var(--muted)'};font-style:${r.isBonus?'italic':'normal'}">${r.label}</td>
+      <td style="text-align:center">${r.fired ? '<span class="check-fired">✓</span>' : '<span class="check-empty">—</span>'}</td>
+      <td style="text-align:right" class="${r.fired ? 'pts-fired' : 'pts-empty'}">+${r.pts}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEAM + NETWORKS
+// ═══════════════════════════════════════════════════════════════
+
+function renderTeam() {
+  const list = document.getElementById('team-list');
+  list.innerHTML = team.map((m, i) => `
+    <div class="team-member-row">
+      <span class="team-member-name">${esc(m.name)}</span>
+      <span class="team-member-role">${esc(m.role)}</span>
+      ${i === 0 ? '' : `<button class="btn-remove" onclick="removeMember(${i})" title="Remove">×</button>`}
+    </div>`).join('');
+  updateTeamDropdowns();
+}
+
+function addMember() {
+  const name = document.getElementById('new-name').value.trim();
+  const role = document.getElementById('new-role').value.trim();
+  if (!name) return;
+  team.push({ name, role: role || 'Team Member' });
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-role').value = '';
+  renderTeam();
+}
+
+function removeMember(i) {
+  team.splice(i, 1);
+  renderTeam();
+}
+
+function updateTeamDropdowns() {
+  const sel = document.getElementById('teamLI-member');
+  const prev = sel.value;
+  sel.innerHTML = team.map(m => `<option value="${esc(m.name)}">${esc(m.name)} — ${esc(m.role)}</option>`).join('');
+  if (prev && team.find(m => m.name === prev)) sel.value = prev;
+}
+
+function renderNetworkPills() {
+  const container = document.getElementById('network-pills');
+  container.innerHTML = NETWORKS.map(n => `
+    <div class="network-pill${selectedNetworks.has(n) ? ' active' : ''}" onclick="toggleNetwork('${esc(n)}')">${esc(n)}</div>
+  `).join('');
+  updateNetworkDropdown();
+}
+
+function toggleNetwork(name) {
+  if (selectedNetworks.has(name)) selectedNetworks.delete(name);
+  else selectedNetworks.add(name);
+  renderNetworkPills();
+}
+
+function updateNetworkDropdown() {
+  const sel = document.getElementById('network-select');
+  const prev = sel.value;
+  const nets = [...selectedNetworks];
+  if (nets.length === 0) {
+    sel.innerHTML = '<option value="">— select a network from Section 1 —</option>';
+  } else {
+    sel.innerHTML = nets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if (nets.includes(prev)) sel.value = prev;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SIGNAL CHANGE HANDLERS
+// ═══════════════════════════════════════════════════════════════
+
+function onSignalChange() {
+  const teamLI = document.getElementById('sig-teamLI').checked;
+  const evangLI = document.getElementById('sig-evangLI').checked;
+  const network = document.getElementById('sig-network').checked;
+  const jobPost = document.getElementById('sig-jobPost').checked;
+
+  toggleEl('sig-teamLI-sub', teamLI);
+  toggleEl('sig-evangLI-sub', evangLI);
+  toggleEl('sig-network-sub', network);
+  toggleEl('sig-jobPost-sub', jobPost);
+
+  updateScore();
+}
+
+function onConfigChange() {
+  updateScore();
+}
+
+function toggleEl(id, show) {
+  const el = document.getElementById(id);
+  if (show) el.classList.remove('hidden');
+  else el.classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROMPT BUILDERS
+// ═══════════════════════════════════════════════════════════════
+
+const SYSTEM_PROMPT = `You are HeatScore, an AI agent for Adapt — an insurtech automating carrier portal document retrieval for independent P&C insurance agencies. Adapt's qualified TAM is ~10-12K agencies ($1M+ revenue). Cold volume outreach burns this finite market fast. Every first touch must be warm and specific. Respond only with valid JSON. No markdown fences.`;
+
+function buildFiredSignals() {
+  const lines = [];
+  if (document.getElementById('sig-teamLI').checked) {
+    const member = document.getElementById('teamLI-member').value;
+    const contact = document.getElementById('teamLI-contact').value.trim();
+    lines.push(`- Team LinkedIn (1st-degree): ${member} connected to ${contact || '[contact]'} at agency (+30 pts)`);
+  }
+  if (document.getElementById('sig-evangLI').checked) {
+    const cust = document.getElementById('evang-customer').value.trim();
+    const contact = document.getElementById('evang-contact').value.trim();
+    lines.push(`- Evangelist customer 1st-degree: ${cust || '[customer]'} connected to ${contact || '[contact]'} (+20 pts)`);
+  }
+  if (document.getElementById('sig-network').checked) {
+    const net = document.getElementById('network-select').value;
+    lines.push(`- Shared network: ${net || 'selected network'} (+25 pts)`);
+  }
+  if (document.getElementById('sig-webVisit').checked) {
+    lines.push(`- Website visit de-anonymized (last 60 days) (+30 pts)`);
+  }
+  if (document.getElementById('sig-jobPost').checked) {
+    const txt = document.getElementById('jobpost-text').value.trim();
+    lines.push(`- Job posting — carrier portal/servicing language (+20 pts)${txt ? `\n  Excerpt: "${txt}"` : ''}`);
+  }
+  const webVisit = document.getElementById('sig-webVisit').checked;
+  const jobPost = document.getElementById('sig-jobPost').checked;
+  if (webVisit && jobPost) lines.push(`- Dual intent bonus: both intent signals active (+10 pts)`);
+  return lines.join('\n') || '- No signals active';
+}
+
+function buildMainUserPrompt(name, state, size) {
+  return `Agency: ${name}, ${state}, ${size}
+HeatScore: ${currentScore}/100 — Tier: ${currentTier}
+Team: ${team.map(m => `${m.name} (${m.role})`).join(', ')}
+Signals fired:
+${buildFiredSignals()}
+
+Respond with exactly this JSON:
+{
+  "reasoning": "2-3 sentences: what this signal combination actually means, what pain it implies, why the timing matters now",
+  "brief": ["4 specific rep-facing bullets"],
+  "email": {"subject": "subject line", "body": "3 short paragraphs, direct, references actual signals"},
+  "introRequest": "${document.getElementById('sig-teamLI').checked ? `message for ${document.getElementById('teamLI-member').value} to send requesting intro to ${document.getElementById('teamLI-contact').value || '[contact]'} at ${name}` : 'null — no LinkedIn team signal active'}",
+  "caseMatch": "one sentence parallel to nearest Adapt case study: JMG=264 manual hrs/mo saved 6 staff; Patriotic=15+ portals daily; Paradox=8-16hrs/wk reclaimed; Fallgatter Rhodes=$150K account saved from missed cancellation"
+}`;
+}
+
+function buildAssetUserPrompt(name, state, size, caseMatch) {
+  const jobPost = document.getElementById('sig-jobPost').checked;
+  const jobText = document.getElementById('jobpost-text').value.trim();
+  return `Agency: ${name}, ${state}, ${size}
+Pain signals: ${buildFiredSignals()}
+${jobPost && jobText ? `Job posting excerpt: "${jobText}"` : ''}
+Case parallel: ${caseMatch}
+
+Respond with JSON only:
+{
+  "headline": "headline mentioning agency name, written as if specifically for them",
+  "subline": "one sharp line about their situation",
+  "pain": "2 sentences on what this agency is likely experiencing right now",
+  "bridge": "2 sentences connecting their pain to Adapt without pitch language",
+  "outcome": "case study outcome reframed for this agency — no naming the original agency",
+  "roi": "ROI framing for ${size} agency: weekly hours saved, annual equivalent, rough dollar estimate",
+  "cta": "low-friction next step, not book a demo"
+}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// API CALL
+// ═══════════════════════════════════════════════════════════════
+
+async function callClaude(system, user) {
+  const res = await fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ system, user })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data.content;
+}
+
+function parseJSON(raw) {
+  let text = raw.trim();
+  // Strip markdown fences if present
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  return JSON.parse(text);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RUN HEATSCORE
+// ═══════════════════════════════════════════════════════════════
+
+async function runHeatScore() {
+  const name = document.getElementById('agency-name').value.trim();
+  const state = document.getElementById('agency-state').value.trim() || 'N/A';
+  const size = document.getElementById('agency-size').value;
+
+  // Show sections
+  showSection('agent-section');
+  showSection('hubspot-section');
+  showSection('asset-section');
+
+  // Loading state
+  setAgentLoading(true, 'Analyzing signals...');
+  hideEl('agent-output-grid');
+  hideEl('agent-error');
+  hideEl('hs-wrapper');
+  document.getElementById('asset-output').innerHTML = '';
+  document.getElementById('asset-loading').classList.add('hidden');
+
+  try {
+    const raw = await callClaude(SYSTEM_PROMPT, buildMainUserPrompt(name, state, size));
+    let result;
+    try { result = parseJSON(raw); }
+    catch(e) { throw new Error('Agent returned invalid JSON. Check your API key and try again.'); }
+
+    lastResult = result;
+
+    setAgentLoading(false);
+    renderAgentOutput(result, name);
+    showEl('agent-output-grid');
+
+    renderHubSpotCard(result, name, state, size);
+    showEl('hs-wrapper');
+
+    // Sales asset (Hot tier only)
+    if (currentTier === 'Hot') {
+      document.getElementById('asset-loading').classList.remove('hidden');
+      try {
+        const assetRaw = await callClaude(SYSTEM_PROMPT, buildAssetUserPrompt(name, state, size, result.caseMatch || ''));
+        let asset;
+        try { asset = parseJSON(assetRaw); }
+        catch(e) { throw new Error('Sales asset generation failed — invalid JSON response.'); }
+        document.getElementById('asset-loading').classList.add('hidden');
+        renderSalesAsset(asset, name);
+      } catch(e2) {
+        document.getElementById('asset-loading').classList.add('hidden');
+        document.getElementById('asset-output').innerHTML = `<div class="error-box">Sales asset error — ${esc(e2.message)}</div>`;
+      }
+    } else {
+      document.getElementById('asset-output').innerHTML = `<div style="color:var(--muted);font-size:13px;padding:8px 0">Sales asset auto-generates for <strong>Hot</strong> tier only (score ≥ 61). Current score: ${currentScore}.</div>`;
+    }
+
+  } catch(e) {
+    setAgentLoading(false);
+    const errEl = document.getElementById('agent-error');
+    errEl.textContent = 'Agent error — ' + e.message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER: AGENT OUTPUT (SECTION 3)
+// ═══════════════════════════════════════════════════════════════
+
+function renderAgentOutput(result, name) {
+  const hasIntro = result.introRequest && result.introRequest !== 'null' && currentTier === 'Hot';
+  const teamMember = document.getElementById('teamLI-member')?.value || '';
+
+  const brief = Array.isArray(result.brief) ? result.brief : [];
+  const emailBody = result.email?.body || '';
+  const paragraphs = emailBody.split(/\n\n+/).filter(Boolean);
+
+  let html = `
+    <!-- Reasoning (full width) -->
+    <div class="output-card output-card-full reasoning-card">
+      <div class="output-card-header"><h3>AI Signal Reasoning</h3></div>
+      <div class="output-card-body">${esc(result.reasoning || '')}</div>
+    </div>
+
+    <!-- Brief + Case Study -->
+    <div class="output-card">
+      <div class="output-card-header"><h3>Rep-Facing Outreach Brief</h3></div>
+      <div class="output-card-body">
+        <ul class="brief-list">
+          ${brief.map(b => `<li>${esc(b)}</li>`).join('')}
+        </ul>
+        <div class="case-match-box">
+          <div class="case-match-label">Case Study Parallel</div>
+          ${esc(result.caseMatch || '')}
+        </div>
+      </div>
+    </div>
+
+    <!-- First-Touch Email -->
+    <div class="output-card">
+      <div class="output-card-header"><h3>First-Touch Email</h3></div>
+      <div class="output-card-body">
+        <div class="email-subject">
+          <div class="email-subject-label">Subject</div>
+          ${esc(result.email?.subject || '')}
+        </div>
+        <div class="email-body">
+          ${paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (hasIntro) {
+    html += `
+    <!-- Warm Intro Request (full width, hot only) -->
+    <div class="output-card output-card-full intro-card">
+      <div class="output-card-header"><h3>Warm Intro Request — ${esc(teamMember)} to send</h3></div>
+      <div class="output-card-body">${esc(result.introRequest)}</div>
+    </div>`;
+  }
+
+  document.getElementById('agent-output-grid').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER: HUBSPOT CRM CARD (SECTION 4)
+// ═══════════════════════════════════════════════════════════════
+
+function renderHubSpotCard(result, name, state, size) {
+  const hasIntro = result.introRequest && result.introRequest !== 'null' && currentTier === 'Hot';
+  const teamMember = document.getElementById('teamLI-member')?.value || '';
+  const initial = (name[0] || 'A').toUpperCase();
+
+  const firedSignals = getSignalRows().filter(r => r.fired).map(r => r.label);
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  const brief = Array.isArray(result.brief) ? result.brief : [];
+  const emailBody = result.email?.body || '';
+  const paragraphs = emailBody.split(/\n\n+/).filter(Boolean);
+
+  const hs = document.getElementById('hs-wrapper');
+  hs.innerHTML = `
+    <div class="hs-label-bar">
+      <span class="hs-dot"></span>
+      HubSpot — Company Record
+    </div>
+    <div class="hs-record-header">
+      <div class="hs-avatar">${initial}</div>
+      <div>
+        <div class="hs-record-name">${esc(name)}</div>
+        <div class="hs-record-sub">P&C Insurance Agency · ${esc(state)} · ${esc(size)}</div>
+      </div>
+      <div class="hs-header-actions">
+        <button class="hs-btn-primary">Log activity</button>
+        <button class="hs-btn-secondary">Actions</button>
+      </div>
+    </div>
+    <div class="hs-body">
+      <div class="hs-sidebar">
+        <div class="hs-prop-section-label">HeatScore Properties</div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">heat_score</div>
+          <div class="hs-prop-value"><span class="hs-score-badge ${currentTier}">${currentScore}</span></div>
+        </div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">heat_tier</div>
+          <div class="hs-prop-value"><span class="hs-tier-pill ${currentTier}">${currentTier}</span></div>
+        </div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">heat_signals</div>
+          <div class="hs-prop-value">
+            <div class="hs-signal-list">
+              ${firedSignals.length ? firedSignals.map(s => `<div class="hs-signal-item"><span class="hs-check">✓</span>${esc(s)}</div>`).join('') : '<div style="color:var(--hs-label);font-size:11px">No signals active</div>'}
+            </div>
+          </div>
+        </div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">heat_score_last_run</div>
+          <div class="hs-prop-value">${today}</div>
+        </div>
+
+        <div class="hs-prop-section-label">Company Info</div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">Industry</div>
+          <div class="hs-prop-value">Independent P&C Insurance</div>
+        </div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">State / Region</div>
+          <div class="hs-prop-value">${esc(state)}</div>
+        </div>
+        <div class="hs-prop">
+          <div class="hs-prop-label">Size</div>
+          <div class="hs-prop-value">${esc(size)}</div>
+        </div>
+      </div>
+
+      <div class="hs-main">
+        <div class="hs-content-box">
+          <div class="hs-content-label">heat_outreach_brief</div>
+          <div class="hs-content-body">
+            <ul class="hs-brief-list">
+              ${brief.map(b => `<li>${esc(b)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="hs-content-box">
+          <div class="hs-content-label">heat_first_touch_email — ${esc(result.email?.subject || '')}</div>
+          <div class="hs-content-body">
+            <div class="hs-email-body">
+              ${paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${hasIntro ? `
+        <div class="hs-intro-box">
+          <div class="hs-intro-label"><span class="hs-intro-flag"></span>Warm intro — action required · ${esc(teamMember)} to send</div>
+          <div class="hs-content-body">${esc(result.introRequest)}</div>
+        </div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER: SALES ASSET (SECTION 5)
+// ═══════════════════════════════════════════════════════════════
+
+function renderSalesAsset(asset, name) {
+  const now = new Date();
+  const monthYear = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const size = document.getElementById('agency-size').value;
+
+  document.getElementById('asset-output').innerHTML = `
+    <div class="asset-doc">
+      <div class="asset-header">
+        <div class="asset-for-label">Built for ${esc(name)}</div>
+        <div class="asset-headline">${esc(asset.headline || '')}</div>
+        <div class="asset-subline">${esc(asset.subline || '')}</div>
+      </div>
+      <div class="asset-body">
+        <div>
+          <div class="asset-section-label">The pattern we're seeing</div>
+          <div class="asset-text">${esc(asset.pain || '')}</div>
+        </div>
+        <div>
+          <div class="asset-section-label">What we know works</div>
+          <div class="asset-text">${esc(asset.bridge || '')}</div>
+        </div>
+        <div>
+          <div class="asset-section-label">A parallel you'll recognize</div>
+          <div class="asset-outcome-box">${esc(asset.outcome || '')}</div>
+        </div>
+        <div>
+          <div class="asset-section-label">The math for ${esc(name)}</div>
+          <div class="asset-roi-box">${esc(asset.roi || '')}</div>
+        </div>
+      </div>
+      <div class="asset-footer">
+        <button class="asset-cta-btn">${esc(asset.cta || 'Learn more')}</button>
+        <span class="asset-prepared">Prepared by Adapt · ${monthYear}</span>
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════════════
+
+function showSection(id) { document.getElementById(id).classList.remove('hidden'); }
+function showEl(id) { document.getElementById(id).classList.remove('hidden'); }
+function hideEl(id) { document.getElementById(id).classList.add('hidden'); }
+
+function setAgentLoading(on, text) {
+  const loading = document.getElementById('agent-loading');
+  if (on) {
+    document.getElementById('loading-text').textContent = text || 'Analyzing signals...';
+    loading.classList.remove('hidden');
+    document.getElementById('run-btn').disabled = true;
+    document.getElementById('run-btn').textContent = text || 'Analyzing signals...';
+  } else {
+    loading.classList.add('hidden');
+    const name = document.getElementById('agency-name').value.trim();
+    document.getElementById('run-btn').disabled = !name;
+    document.getElementById('run-btn').textContent = 'Run HeatScore Agent';
+  }
+}
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Enter key in add-member form
+document.getElementById('new-name').addEventListener('keydown', e => { if (e.key === 'Enter') addMember(); });
+document.getElementById('new-role').addEventListener('keydown', e => { if (e.key === 'Enter') addMember(); });
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+
+function init() {
+  renderTeam();
+  renderNetworkPills();
+  updateScore();
+  // Initial gauge track (score 0)
+  const [sx, sy] = gaugePoint(225);
+  const [ex, ey] = gaugePoint(-45);
+  document.getElementById('gauge-track').setAttribute('d',
+    `M ${f(sx)} ${f(sy)} A ${GR} ${GR} 0 1 1 ${f(ex)} ${f(ey)}`);
+  document.getElementById('gauge-fill').setAttribute('d', '');
+}
+
+init();
+</script>
+</body>
+</html>
